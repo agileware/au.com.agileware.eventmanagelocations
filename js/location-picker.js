@@ -5,7 +5,11 @@ CRM.$(function($) {
   }
 
   function reloadWith(param, value) {
-    var url = window.location.href
+    // In the event tabs, the Location tab is an ajax snippet: reload the tab,
+    // not the page (which may be another tab, e.g. Info and Settings).
+    var $snippet = $select.closest('.crm-ajax-container');
+    var inSnippet = $snippet.length && $snippet.data('civiCrmSnippet');
+    var url = (inSnippet ? $snippet.crmSnippet('option', 'url') : window.location.href)
       .replace(new RegExp('([?&])' + param + '=[^&]*&?'), '$1')
       .replace(/[?&]$/, '');
     url += (url.indexOf('?') === -1 ? '?' : '&') + param + '=' + encodeURIComponent(value);
@@ -16,6 +20,10 @@ CRM.$(function($) {
     // typed in; disarm it rather than asking.
     $(window).off('beforeunload');
     window.onbeforeunload = null;
+    if (inSnippet) {
+      $snippet.crmSnippet('option', 'url', url).crmSnippet('refresh');
+      return;
+    }
     window.location.href = url;
   }
 
