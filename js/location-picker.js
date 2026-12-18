@@ -34,6 +34,13 @@ CRM.$(function($) {
       $('<div class="help"/>')
         .text(helpText)
         .insertBefore($addressBlock);
+      // Show the location in one aligned table. The frozen fields are only
+      // hidden: their hidden inputs must still be submitted with the form.
+      if (window.eventmanagelocationsSummary) {
+        var $addressTable = $addressBlock.children('table.crm-edit-address-form');
+        $addressTable.before(window.eventmanagelocationsSummary).hide();
+        $('input[name="email[1][email]"]').closest('table').hide();
+      }
     }
   }
 

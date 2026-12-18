@@ -340,12 +340,26 @@ function eventmanagelocations_civicrm_buildForm($formName, &$form) {
       }
     }
 
+    // The selected location, shown by location-picker.js in a single table
+    // instead of the frozen fields (core's address template uses several tables).
+    $summaryHtml = '';
+    if ($resolvedOption == 2 && !empty($addressDefaults)) {
+      $addressDefaults['state_province_name'] = CRM_Core_PseudoConstant::stateProvince($addressDefaults['state_province_id'] ?? NULL);
+      $addressDefaults['country'] = CRM_Core_PseudoConstant::country($addressDefaults['country_id'] ?? NULL);
+      $summaryHtml = CRM_Core_Smarty::singleton()->fetchWith('CRM/Eventmanagelocations/ExistingLocation.tpl', [
+        'address' => CRM_Utils_Address::format($addressDefaults),
+        'emails' => array_filter([$form->getElementValue('email[1][email]'), $form->getElementValue('email[2][email]')]),
+        'phones' => array_filter([$form->getElementValue('phone[1][phone]'), $form->getElementValue('phone[2][phone]')]),
+      ]);
+    }
+
     // Loaded for everyone: the loc_event_id-change reload (see above) applies
     // regardless of permission. canEditLocations only gates the Edit
     // Location link and the "Create new location" reload within the script.
     $jsVars = 'var eventmanagelocationsFrozen = ' . ($resolvedOption == 2 ? 'true' : 'false') . ';'
       . 'var eventmanagelocationsCanEdit = ' . ($canEditLocations ? 'true' : 'false') . ';'
-      . 'var eventmanagelocationsCurrentLocId = ' . (int) ($effectiveLocBlockId ?? 0) . ';';
+      . 'var eventmanagelocationsCurrentLocId = ' . (int) ($effectiveLocBlockId ?? 0) . ';'
+      . 'var eventmanagelocationsSummary = ' . json_encode($summaryHtml) . ';';
     // addScriptFile() depends on the extension container resolving a
     // resource URL for this extension, which some site configurations
     // don't provide; read the file directly instead so this doesn't
